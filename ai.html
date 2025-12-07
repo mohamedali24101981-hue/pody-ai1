@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الذكاء الاصطناعي يرد</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+input, button { padding: 10px; font-size: 16px; margin: 5px; }
+#answer { margin-top: 20px; font-weight: bold; padding: 10px; border: 1px solid #ccc; max-width: 80%; margin: 20px auto; min-height: 20px; }
+</style>
+</head>
+<body>
+
+<h2>اسأل النموذج</h2>
+<input type="text" id="question" placeholder="اكتب سؤالك هنا">
+<button onclick="getAnswer()">اسأل</button>
+
+<h3>الرد:</h3>
+<p id="answer">في انتظار سؤالك...</p>
+
+<script>
+// *** الكود الجديد: استخدام Fetch API للاتصال بخادم Flask ***
+function getAnswer() {
+    const questionInput = document.getElementById("question");
+    const answerOutput = document.getElementById("answer");
+    const userQuestion = questionInput.value;
+
+    if (!userQuestion.trim()) {
+        answerOutput.innerText = "من فضلك اكتبي سؤالك أولاً.";
+        return;
+    }
+    
+    // تحديث مكان الرد لوضع رسالة "جاري المعالجة"
+    answerOutput.innerText = "النموذج يفكر... جاري المعالجة...";
+
+    // 1. تحديد نقطة اتصال الـ API (يجب أن يكون خادم Flask يعمل على هذا العنوان)
+    const apiEndpoint = 'http://127.0.0.1:5000/ask_ai'; 
+
+    fetch(apiEndpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        // 2. تحويل بيانات الإدخال إلى صيغة JSON وإرسالها للخادم
+        body: JSON.stringify({ user_text: userQuestion }) 
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json(); // 3. تحويل الرد القادم من الخادم إلى JSON
+    })
+    .then(data => {
+        // 4. عرض الرد النهائي من نموذج الذكاء الاصطناعي
+        answerOutput.innerText = data.response || "لم يتم الحصول على رد مفهوم من النموذج.";
+    })
+    .catch(error => {
+        // 5. التعامل مع أي خطأ (مثل عدم عمل خادم Flask)
+        console.error('Error connecting to Flask server:', error);
+        answerOutput.innerText = `عذراً، حدث خطأ في الاتصال بالنموذج. تأكدي أن خادم Flask يعمل على ${apiEndpoint} (الخطأ: ${error.message}).`;
+    });
+}
+// *** نهاية الكود الجديد ***
+</script>
+
+</body>
+</html>
